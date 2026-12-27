@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<script>
+/* =====================================================================
+   CHANGE THESE WORDS TO MAKE THE SITE YOURS
+   Only change the text between the "quote marks", then save.
+   ===================================================================== */
+const SETTINGS = {
+  name: "Varsha",
+  heading: "Where Next?",
+  city: "Gurgaon",
+  tagline: "Good food, one new place at a time."
+};
+
+/* The groups on your list. "short" is the word on the filter button. */
+const CATEGORIES = [
+  { id: "bars",      emoji: "🍸", name: "Cocktail Bars",    short: "Bars" },
+  { id: "breweries", emoji: "🍺", name: "Breweries",        short: "Breweries" },
+  { id: "date",      emoji: "❤️", name: "Date Night",       short: "Date" },
+  { id: "fine",      emoji: "🍽️", name: "Fine Dining",      short: "Fine" },
+  { id: "casual",    emoji: "🍛", name: "Casual Dining",    short: "Casual" },
+  { id: "asian",     emoji: "🍣", name: "Japanese & Asian", short: "Asian" },
+  { id: "cafes",     emoji: "☕", name: "Cafés",            short: "Cafés" },
+  { id: "desserts",  emoji: "🍰", name: "Desserts",         short: "Desserts" }
+];
+
+/* Example places a first-time visitor sees. You can remove them on the site. */
+const STARTERS = [
+  { name: "Comorin", area: "Two Horizon Center, Golf Course Road", category: "fine" },
+  { name: "Cyber Hub Social", area: "DLF Cyber Hub", category: "casual" },
+  { name: "Blue Tokai Coffee Roasters", area: "Galleria Market, DLF Phase 4", category: "cafes" }
+];
+/* ================= You don't need to change anything below ============ */
+</script>
+
+<title>Where Next?</title>
+<meta name="description" content="A personal list of restaurants to try, visit, rate and remember.">
+<meta name="theme-color" content="#2f5a3c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+
+<style>
+  :root {
+    --green: #2f5a3c; --green-dark: #234630; --green-soft: #e4ede3;
+    --cream: #fbf6ec; --paper: #fffdf8; --sand: #efe5d6; --line: #e2d8c7;
+    --ink: #22302a; --muted: #66706a; --gold: #b97a10; --star-off: #cfc8bb; --red: #b23a3a;
+    --radius: 20px;
+    --sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    color-scheme: light;
+  }
+  html { background: #f8f3e8; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font: 16px/1.45 var(--sans);
+    background: linear-gradient(135deg, #fffaf2, #f5f0e2) fixed;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px; display: grid; gap: 12px; }
+  .wrap > * { min-width: 0; }
+
+  /* Header */
+  .hero {
+    position: relative; overflow: hidden; color: #fff; padding: 26px 22px 20px;
+    border-radius: 28px; background: linear-gradient(140deg, var(--green-dark), #3f6c4b);
+    box-shadow: 0 14px 34px rgba(35, 70, 48, .2);
+  }
+  .hero::after {
+    content: ""; position: absolute; width: 210px; height: 210px; right: -60px; top: -90px;
+    border-radius: 50%; border: 34px solid rgba(255, 255, 255, .07);
+  }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #d5e2d4; margin: 0; }
+  h1 { font: 700 clamp(30px, 8vw, 40px)/1.15 var(--serif); margin: 6px 0; overflow-wrap: anywhere; }
+  .tagline { margin: 0; color: #eef4ec; }
+  .saved { margin: 12px 0 0; font-size: 13px; font-weight: 600; color: #f3e6c4; }
+  .saved.bad { color: #ffd0c4; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 14px; }
+  .stat { text-align: center; padding: 10px 4px; border-radius: 16px; background: rgba(255, 255, 255, .11); border: 1px solid rgba(255, 255, 255, .14); }
+  .stat strong { display: block; font-size: 23px; line-height: 1.2; }
+  .stat span { font-size: 12.5px; color: #e4ede3; }
+  .bar { height: 8px; border-radius: 9px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, #e3b45c, #f6e2b0); transition: width .4s; }
+
+  /* Search and filters */
+  .search { display: flex; align-items: center; gap: 10px; padding: 0 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; }
+  .search input { flex: 1; min-width: 0; border: 0; background: none; padding: 14px 0; outline: none; }
+  .search:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(47, 90, 60, .15); }
+  .cats { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; padding: 4px; background: #ebe3d5; border-radius: 16px; }
+  .cats button { padding: 9px 2px; border-radius: 12px; font-size: 13px; font-weight: 650; color: #525b55; }
+  .cats button[aria-pressed="true"] { background: var(--paper); color: var(--green); box-shadow: 0 2px 6px rgba(60, 50, 30, .14); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { padding: 8px 14px; border-radius: 99px; font-size: 14px; font-weight: 600; background: var(--paper); border: 1px solid var(--line); color: #4c5751; }
+  .chips button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { padding: 13px 14px; border-radius: 16px; font-weight: 700; background: var(--sand); color: #57452f; }
+  .btn.main { background: var(--green); color: #fff; }
+  .btn.main:hover { background: var(--green-dark); }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  .notice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 11px 16px; border-radius: 16px; background: var(--green-soft); font-size: 14px; }
+  .notice span { flex: 1 1 260px; }
+  .link { padding: 4px 0; font-weight: 700; color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* List */
+  #list { display: grid; gap: 12px; }
+  summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 13px 16px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 18px; font-weight: 700;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .count { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); }
+  summary::after { content: ""; width: 8px; height: 8px; margin: -4px 4px 0 6px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+  details[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  .cards { display: grid; gap: 10px; padding-top: 10px; }
+  .card { padding: 14px 14px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 4px 14px rgba(90, 75, 45, .05); }
+  .card.flash { animation: flash 1.8s; }
+  @keyframes flash { 0%, 60% { box-shadow: 0 0 0 4px #e3b45c; } }
+  .top { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: start; }
+  .tick { width: 26px; height: 26px; margin: 0; accent-color: var(--green); cursor: pointer; }
+  .name { font-size: 17px; font-weight: 750; overflow-wrap: anywhere; }
+  .visited .name { color: var(--muted); text-decoration: line-through; text-decoration-color: #a9b3aa; }
+  .tag { margin-left: 8px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: var(--green-soft); color: var(--green); white-space: nowrap; }
+  .where { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .heart { width: 36px; height: 36px; margin: -5px -5px 0 0; border-radius: 50%; font-size: 23px; line-height: 1; color: #8d857a; }
+  .heart[aria-pressed="true"] { color: var(--red); }
+  .stars { display: inline-flex; margin: 2px 0 0 -4px; }
+  .stars button { padding: 3px 4px; font-size: 22px; line-height: 1; color: var(--star-off); }
+  .stars button.on { color: #dc9a1c; }
+  .note { margin: 10px 0 0; padding: 10px 13px; border-radius: 13px; background: #f7f0e2; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+  .pill { display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); background: #fdf8f0; font-size: 13.5px; font-weight: 600; color: #4c5751; text-decoration: none; }
+  .pill:hover { border-color: #bfb39d; }
+  .empty { text-align: center; padding: 34px 20px; border: 2px dashed var(--line); border-radius: var(--radius); color: var(--muted); }
+  .empty b { display: block; font: 700 21px var(--serif); color: var(--ink); margin-bottom: 4px; }
+
+  footer { text-align: center; font-size: 13.5px; color: var(--muted); padding-top: 10px; }
+  footer p { margin: 0 0 6px; }
+  footer .link { margin: 0 8px; }
+
+  /* Pop-ups */
+  dialog { width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 22px; border: 0; border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px rgba(20, 35, 25, .35); }
+  dialog::backdrop { background: rgba(24, 38, 29, .55); }
+  dialog h2 { font: 700 25px/1.2 var(--serif); margin: 0 0 14px; overflow-wrap: anywhere; }
+  .field { display: block; margin-bottom: 13px; }
+  .field > span { display: block; font-size: 14px; font-weight: 650; margin-bottom: 5px; }
+  .field small { font-weight: 400; color: var(--muted); }
+  .field input, .field select, .field textarea { width: 100%; padding: 11px 13px; border: 1px solid #cfc4b0; border-radius: 13px; background: #fff; font-size: 16px; }
+  .field textarea { min-height: 96px; resize: vertical; }
+  .field .stars button { font-size: 32px; }
+  .error { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--red); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .remove { display: block; margin: 14px auto 0; color: var(--red); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+  #pickBox { text-align: center; }
+  #pickBox .big { font-size: 52px; line-height: 1.1; }
+  #pickBox .eyebrow { color: var(--muted); margin: 6px 0; }
+  #pickBox h2 { font-size: 30px; margin: 0 0 4px; }
+  #pickBox .where { margin: 0 0 20px; font-size: 16px; }
+
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; width: max-content; max-width: calc(100% - 28px); padding: 12px 18px; border-radius: 16px; background: #22302a; color: #fff; font-size: 14.5px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); z-index: 5; }
+  #toast button { font-weight: 700; color: #f3d38c; text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 640px) { .cats { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 380px) { .btn { padding: 12px 8px; font-size: 15px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="title"></h1>
+    <p class="tagline" id="tagline"></p>
+    <p class="saved" id="saved" role="status"></p>
+    <div class="stats">
+      <div class="stat"><strong id="nVisited">0</strong><span>Visited</span></div>
+      <div class="stat"><strong id="nWaiting">0</strong><span>Still to try</span></div>
+      <div class="stat"><strong id="nFav">0</strong><span>Favourites</span></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+  </header>
+
+  <label class="search"><span aria-hidden="true">🔎</span>
+    <input id="search" type="search" placeholder="Search by name, area or note" aria-label="Search by name, area or note" autocomplete="off"></label>
+  <div class="cats" id="cats" role="group" aria-label="Type of place"></div>
+  <div class="chips" id="chips" role="group" aria-label="Show"></div>
+
+  <div class="actions">
+    <button class="btn main" id="surprise">🎲 Surprise me</button>
+    <button class="btn" id="add">＋ Add a place</button>
+  </div>
+
+  <div class="notice" id="starterNotice" hidden>
+    <span>The places marked “Example” are only there to show how this works.</span>
+    <button class="link" id="clearStarters">Remove examples</button>
+  </div>
+
+  <main id="list"></main>
+
+  <footer>
+    <p>Your list is saved only in this browser, on this device.</p>
+    <button class="link" id="backup">Download a backup</button>
+    <button class="link" id="restore">Restore a backup</button>
+    <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+  </footer>
+</div>
+
+<dialog id="placeBox" aria-labelledby="placeTitle">
+  <form id="placeForm" novalidate>
+    <h2 id="placeTitle">Add a place</h2>
+    <label class="field"><span>Name</span><input id="fName" maxlength="80" autocomplete="off"></label>
+    <label class="field"><span>Area <small>(optional)</small></span><input id="fArea" maxlength="80" autocomplete="off" placeholder="Sector 29, Cyber Hub…"></label>
+    <label class="field"><span>Type of place</span><select id="fCat"></select></label>
+    <label class="field"><span>Zomato or Maps link <small>(optional)</small></span><input id="fLink" inputmode="url" autocomplete="off" placeholder="Paste a link"></label>
+    <p class="error" id="placeError" role="alert" hidden></p>
+    <div class="pair"><button type="button" class="btn" data-close>Cancel</button><button class="btn main" id="placeSave">Add</button></div>
+    <button type="button" class="remove" id="placeRemove" hidden>Remove this place</button>
+  </form>
+</dialog>
+
+<dialog id="visitBox" aria-labelledby="visitTitle">
+  <form id="visitForm" novalidate>
+    <h2 id="visitTitle"></h2>
+    <div id="visitOnly">
+      <label class="field"><span>When did you go?</span><input id="fDate" type="date"></label>
+      <div class="field"><span>Your rating <small>(optional)</small></span><div id="fStars"></div></div>
+    </div>
+    <label class="field"><span>Note <small id="noteHint">(optional)</small></span><textarea id="fNote" maxlength="1000" placeholder="What to order, who you went with…"></textarea></label>
+    <p class="error" id="visitError" role="alert" hidden></p>
+    <div class="pair"><button type="button" class="btn" data-close>Cancel</button><button class="btn main">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="pickBox" aria-labelledby="pickName">
+  <div class="big" id="pickEmoji" aria-hidden="true"></div>
+  <p class="eyebrow">Tonight’s pick</p>
+  <h2 id="pickName"></h2>
+  <p class="where" id="pickWhere"></p>
+  <div class="pair"><button class="btn" id="pickAgain">Pick another</button><button class="btn main" id="pickYes">Let’s go</button></div>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script>
+"use strict";
+const KEY = "food-trail-v1";
+const $ = id => document.getElementById(id);
+const STATUS = [["all", "All"], ["todo", "To visit"], ["visited", "Visited"], ["fav", "Favourites"], ["notes", "With notes"]];
+const view = { cat: "all", status: "all", text: "", closed: new Set() };
+let places = [];
+
+/* ---------- small helpers ---------- */
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k.includes("-") ? node.setAttribute(k, v) : node[k] = v;
+  node.append(...kids.filter(Boolean));
+  return node;
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const catOf = id => CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const copy = () => JSON.parse(JSON.stringify(places));
+function today() {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+}
+function niceDate(s) {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+/* Finds the web address in pasted text, such as Zomato's "Check out … https://…" */
+function cleanLink(text) {
+  text = text.trim();
+  if (!text) return "";
+  const found = text.match(/https?:\/\/\S+/i);
+  let raw = found ? found[0] : (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(text) ? "https://" + text : null);
+  try { const u = new URL(raw); return /^https?:$/.test(u.protocol) && u.hostname.includes(".") ? u.href : null; }
+  catch { return null; }
+}
+function linkFor(p) {
+  if (!p.link) {
+    const q = [p.name, p.area, SETTINGS.city].filter(Boolean).join(", ");
+    return ["📍 Find on Maps", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q)];
+  }
+  const h = new URL(p.link).hostname;
+  if (/(^|\.)(zomato\.com|zoma\.to)$/.test(h)) return ["🍽️ Zomato", p.link];
+  if (/(^|\.)(goo\.gl|google\.[a-z.]+)$/.test(h)) return ["📍 Maps", p.link];
+  if (/(^|\.)swiggy\.com$/.test(h)) return ["🍽️ Swiggy", p.link];
+  return ["🔗 Website", p.link];
+}
+
+/* ---------- saving ---------- */
+/* Accepts only well-formed places, so a damaged file can't break the page. */
+function tidy(list) {
+  if (!Array.isArray(list)) return [];
+  const str = (v, n) => typeof v === "string" ? v.trim().slice(0, n) : "";
+  return list.filter(p => p && str(p.name, 80)).map(p => ({
+    id: str(p.id, 40) || newId(), name: str(p.name, 80), area: str(p.area, 80),
+    category: catOf(p.category).id, link: cleanLink(str(p.link, 2000)) || "",
+    visited: p.visited === true, date: /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : "",
+    rating: Number.isInteger(p.rating) && p.rating >= 0 && p.rating <= 5 ? p.rating : 0,
+    fav: p.fav === true, note: str(p.note, 1000), starter: p.starter === true,
+    changed: Number.isFinite(p.changed) ? p.changed : 0
+  }));
+}
+function load() {
+  let text = null;
+  try { text = localStorage.getItem(KEY); } catch { return tidy(STARTERS.map(s => ({ ...s, starter: true }))); }
+  if (text === null) return tidy(STARTERS.map(s => ({ ...s, starter: true })));
+  try { return tidy(JSON.parse(text).places); }
+  catch {
+    try { localStorage.setItem(KEY + "-damaged", text); } catch {}
+    return [];
+  }
+}
+/* Until something changes, nothing is stored, so edits to STARTERS above still show. */
+function save(firstLook) {
+  let ok = true;
+  try {
+    if (firstLook) { localStorage.setItem(KEY + "-test", "1"); localStorage.removeItem(KEY + "-test"); }
+    else localStorage.setItem(KEY, JSON.stringify({ version: 1, places }));
+  } catch { ok = false; }
+  $("saved").textContent = ok ? "● Saved on this device" : "● Not saving. This browser is blocking storage, so download a backup before you leave.";
+  $("saved").classList.toggle("bad", !ok);
+}
+function commit() { save(); render(); }
+function change(p, values) { Object.assign(p, values, { changed: Date.now(), starter: false }); commit(); }
+
+/* ---------- drawing the page ---------- */
+function stars(value, label, onPick) {
+  const box = el("div", { className: "stars", role: "group", "aria-label": label });
+  for (let n = 1; n <= 5; n++) {
+    box.append(el("button", { type: "button", className: n <= value ? "on" : "", textContent: "★",
+      "aria-label": n + (n === 1 ? " star" : " stars"), "aria-pressed": String(n === value),
+      onclick: () => onPick(n === value ? 0 : n) }));
+  }
+  return box;
+}
+function matches(p) {
+  if (view.cat !== "all" && p.category !== view.cat) return false;
+  if (view.status === "todo" && p.visited) return false;
+  if (view.status === "visited" && !p.visited) return false;
+  if (view.status === "fav" && !p.fav) return false;
+  if (view.status === "notes" && !p.note) return false;
+  return plain([p.name, p.area, p.note].join(" ")).includes(plain(view.text.trim()));
+}
+function card(p) {
+  const [linkText, href] = linkFor(p);
+  const tick = el("input", { type: "checkbox", className: "tick", checked: p.visited, "aria-label": "Visited " + p.name });
+  tick.onchange = () => {
+    if (tick.checked) { tick.checked = false; openVisit(p, p.rating); return; }
+    const before = copy();
+    change(p, { visited: false, date: "" });
+    toast(p.name + " is back on your to-visit list.", before);
+  };
+  return el("article", { className: "card" + (p.visited ? " visited" : ""), id: "p-" + p.id },
+    el("div", { className: "top" }, tick,
+      el("div", {},
+        el("div", {}, el("span", { className: "name", textContent: p.name }), p.starter && el("span", { className: "tag", textContent: "Example" })),
+        p.area && el("div", { className: "where", textContent: "📍 " + p.area }),
+        p.visited && p.date && el("div", { className: "where", textContent: "✓ Visited " + niceDate(p.date) }),
+        stars(p.rating, "Rating for " + p.name, n => p.visited || !n ? change(p, { rating: n }) : openVisit(p, n))),
+      el("button", { className: "heart", textContent: p.fav ? "♥" : "♡", "aria-pressed": String(p.fav), "aria-label": "Favourite " + p.name, onclick: () => change(p, { fav: !p.fav }) })),
+    p.note && el("p", { className: "note", textContent: p.note }),
+    el("div", { className: "foot" },
+      el("a", { className: "pill", href, target: "_blank", rel: "noopener noreferrer", textContent: linkText }),
+      el("button", { className: "pill", textContent: p.note ? "✎ Edit note" : "＋ Add a note", onclick: () => openNote(p) }),
+      el("button", { className: "pill", textContent: "Edit", "aria-label": "Edit " + p.name, onclick: () => openPlace(p) })));
+}
+function render() {
+  const visited = places.filter(p => p.visited).length;
+  $("nVisited").textContent = visited;
+  $("nWaiting").textContent = places.length - visited;
+  $("nFav").textContent = places.filter(p => p.fav).length;
+  $("progress").style.width = (places.length ? visited / places.length * 100 : 0) + "%";
+  $("starterNotice").hidden = !places.some(p => p.starter);
+  for (const b of $("cats").children) b.setAttribute("aria-pressed", String(b.value === view.cat));
+  for (const b of $("chips").children) b.setAttribute("aria-pressed", String(b.value === view.status));
+
+  const shown = places.filter(matches), list = $("list");
+  list.replaceChildren();
+  for (const c of CATEGORIES) {
+    const group = shown.filter(p => p.category === c.id);
+    if (!group.length) continue;
+    const searching = view.text.trim() || view.status !== "all" || view.cat !== "all";
+    const box = el("details", { open: Boolean(searching) || !view.closed.has(c.id) },
+      el("summary", {}, el("span", { "aria-hidden": "true", textContent: c.emoji }), el("span", { textContent: c.name }),
+        el("span", { className: "count", textContent: group.length + (group.length === 1 ? " place" : " places") })),
+      el("div", { className: "cards" }, ...group.map(card)));
+    box.firstChild.onclick = () => { box.open ? view.closed.add(c.id) : view.closed.delete(c.id); };
+    list.append(box);
+  }
+  if (!shown.length) {
+    list.append(places.length
+      ? el("div", { className: "empty" }, el("b", { textContent: "Nothing matches" }), "Try another word or filter. ",
+          el("button", { className: "link", textContent: "Show everything", onclick: showAll }))
+      : el("div", { className: "empty" }, el("b", { textContent: "Your list is empty" }), "Tap “Add a place” to start it."));
+  }
+}
+function showAll() { view.cat = view.status = "all"; view.text = $("search").value = ""; render(); }
+
+/* ---------- message at the bottom, with undo ---------- */
+let toastTimer;
+function toast(text, before) {
+  const [msg, undo] = $("toast").children;
+  msg.textContent = text;
+  undo.hidden = !before;
+  undo.onclick = () => { places = before; commit(); $("toast").hidden = true; };
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, before ? 9000 : 4000);
+}
+function fail(id, text, field) { $(id).textContent = text; $(id).hidden = false; field.focus(); }
+
+/* ---------- add, edit and remove ---------- */
+let editing = null;
+function openPlace(p) {
+  editing = p || null;
+  $("placeTitle").textContent = p ? "Edit place" : "Add a place";
+  $("placeSave").textContent = p ? "Save" : "Add";
+  $("placeRemove").hidden = !p;
+  $("placeError").hidden = true;
+  $("fName").value = p ? p.name : "";
+  $("fArea").value = p ? p.area : "";
+  $("fLink").value = p ? p.link : "";
+  $("fCat").value = p ? p.category : view.cat !== "all" ? view.cat : CATEGORIES[0].id;
+  $("placeBox").showModal();
+}
+$("placeForm").onsubmit = e => {
+  e.preventDefault();
+  const name = $("fName").value.trim(), area = $("fArea").value.trim(), link = cleanLink($("fLink").value);
+  if (!name) return fail("placeError", "Please type the name of the place.", $("fName"));
+  if (link === null) return fail("placeError", "That doesn’t look like a web link. Paste it again, or leave it empty.", $("fLink"));
+  if (places.some(p => p !== editing && plain(p.name) === plain(name) && plain(p.area) === plain(area)))
+    return fail("placeError", "That place is already on your list.", $("fName"));
+  const values = { name, area, link, category: $("fCat").value };
+  $("placeBox").close();
+  if (editing) { change(editing, values); return; }
+  const p = tidy([values])[0];
+  places.push(p);
+  view.closed.delete(p.category);
+  if (!matches(p)) { view.cat = view.status = "all"; view.text = $("search").value = ""; }
+  change(p, {});
+  point(p);
+  toast(name + " is on your list.");
+};
+$("placeRemove").onclick = () => {
+  const before = copy(), gone = editing;
+  places = places.filter(p => p !== gone);
+  $("placeBox").close();
+  commit();
+  toast(gone.name + " was removed.", before);
+};
+$("clearStarters").onclick = () => {
+  const before = copy();
+  places = places.filter(p => !p.starter);
+  commit();
+  toast("The examples were removed.", before);
+};
+function point(p) {
+  const node = $("p-" + p.id);
+  if (!node) return;
+  node.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  node.classList.add("flash");
+}
+
+/* ---------- visits and notes ---------- */
+let visiting = null, visitStars = 0, noteOnly = false;
+function drawStars() { $("fStars").replaceChildren(stars(visitStars, "Your rating", n => { visitStars = n; drawStars(); })); }
+function openVisit(p, rating) {
+  visiting = p; visitStars = rating; noteOnly = false;
+  $("visitTitle").textContent = "How was " + p.name + "?";
+  $("visitOnly").hidden = $("noteHint").hidden = false;
+  $("visitError").hidden = true;
+  $("fDate").max = $("fDate").value = today();
+  $("fNote").value = p.note;
+  drawStars();
+  $("visitBox").showModal();
+}
+function openNote(p) {
+  visiting = p; noteOnly = true;
+  $("visitTitle").textContent = p.name;
+  $("visitOnly").hidden = $("noteHint").hidden = $("visitError").hidden = true;
+  $("fNote").value = p.note;
+  $("visitBox").showModal();
+  $("fNote").focus();
+}
+$("visitForm").onsubmit = e => {
+  e.preventDefault();
+  const note = $("fNote").value.trim();
+  if (noteOnly) { $("visitBox").close(); change(visiting, { note }); return; }
+  const date = $("fDate").value;
+  if (!date || date > today()) return fail("visitError", "Pick today or an earlier date.", $("fDate"));
+  $("visitBox").close();
+  change(visiting, { visited: true, date, rating: visitStars, note });
+  toast(visiting.name + " is marked as visited.");
+};
+
+/* ---------- surprise pick ---------- */
+let picked = null;
+function choices() { return places.filter(p => !p.visited && (view.cat === "all" || p.category === view.cat)); }
+function pick() {
+  const all = choices(), pool = all.length > 1 ? all.filter(p => p !== picked) : all;
+  picked = pool[Math.floor(Math.random() * pool.length)];
+  $("pickEmoji").textContent = catOf(picked.category).emoji;
+  $("pickName").textContent = picked.name;
+  $("pickWhere").textContent = picked.area ? "📍 " + picked.area : catOf(picked.category).name;
+  $("pickAgain").disabled = all.length < 2;
+}
+$("surprise").onclick = () => {
+  if (!choices().length) { toast(view.cat === "all" ? "There’s nothing left to try. Add a new place first." : "Nothing left to try in " + catOf(view.cat).name + "."); return; }
+  pick();
+  $("pickBox").showModal();
+};
+$("pickAgain").onclick = pick;
+$("pickYes").onclick = () => {
+  $("pickBox").close();
+  if (!matches(picked)) { view.status = "all"; view.text = $("search").value = ""; }
+  view.closed.delete(picked.category);
+  render();
+  point(picked);
+};
+
+/* ---------- backup ---------- */
+$("backup").onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, places }, null, 2)], { type: "application/json" }));
+  el("a", { href: url, download: "my-food-trail-" + today() + ".json" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+$("restore").onclick = () => $("restoreFile").click();
+$("restoreFile").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  let incoming;
+  try { incoming = JSON.parse(await file.text()).places; if (!Array.isArray(incoming)) throw 0; }
+  catch { toast("That file isn’t a backup from this site."); return; }
+  const before = copy();
+  let added = 0, updated = 0;
+  for (const p of tidy(incoming)) {
+    const mine = places.find(q => q.id === p.id);
+    if (!mine) { places.push(p); added++; }
+    else if (p.changed > mine.changed) { Object.assign(mine, p); updated++; }
+  }
+  commit();
+  toast(added || updated ? "Backup restored: " + added + " added, " + updated + " updated." : "Everything in that backup is already here.", added || updated ? before : null);
+};
+
+/* ---------- start ---------- */
+$("eyebrow").textContent = SETTINGS.name + "’s " + SETTINGS.city + " food trail";
+$("title").textContent = SETTINGS.heading + " 🍽️";
+$("tagline").textContent = SETTINGS.tagline;
+document.title = SETTINGS.heading;
+for (const [value, label] of [["all", "All"], ...CATEGORIES.map(c => [c.id, c.short])])
+  $("cats").append(el("button", { value, textContent: label, onclick: () => { view.cat = value; render(); } }));
+for (const [value, label] of STATUS)
+  $("chips").append(el("button", { value, textContent: label, onclick: () => { view.status = value; render(); } }));
+for (const c of CATEGORIES) $("fCat").append(el("option", { value: c.id, textContent: c.emoji + " " + c.name }));
+$("search").oninput = e => { view.text = e.target.value; render(); };
+$("add").onclick = () => openPlace();
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+/* Keeps two open tabs of the site in step. */
+addEventListener("storage", e => { if (e.key === KEY && !document.querySelector("dialog[open]")) { places = load(); render(); } });
+places = load();
+save(true);
+render();
+</script>
+</body>
+</html>
